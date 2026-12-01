@@ -1,8 +1,8 @@
 {
-  "revisado": "2026-11-29T00:48:32Z",
+  "revisado": "2026-12-01T00:49:00Z",
   "resultado": "error",
   "mensaje": "Sin publicar: el precio público 368,996 de 105-00483A-00 y 105-00490A-00 (3 decimales) se lee como 368996 y no pasa la verificación. Redondear esas dos celdas a 2 decimales en la lista.",
-  "fuenteModificado": "2026-11-29T00:48:32Z",
+  "fuenteModificado": "2026-12-01T00:49:00Z",
   "fuente": "LISTA VET (conectada).xlsx",
   "productos": 227,
   "cambios": {
