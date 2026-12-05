@@ -1,8 +1,8 @@
 {
-  "revisado": "2026-12-04T00:48:13Z",
+  "revisado": "2026-12-05T00:48:16Z",
   "resultado": "error",
   "mensaje": "No se publicó: el precio público 368,996 de 105-00483A-00 y 105-00490A-00 el script lo lee como 368,996 pesos (miles) en vez de 369.00. Hay que redondear esas dos celdas a 2 decimales en la lista o corregir el script.",
-  "fuenteModificado": "2026-12-04T00:47:53Z",
+  "fuenteModificado": "2026-12-05T00:48:16Z",
   "fuente": "LISTA VET (conectada).xlsx",
   "productos": 227,
   "cambios": {
