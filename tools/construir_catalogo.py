@@ -95,6 +95,28 @@ def parse_dinero(s):
     return -v if neg else v
 
 
+def parse_par(pd_s, pp_s):
+    """Lee PD y PP de una misma fila. Si un valor con un solo separador y 3 dígitos después ('368,996') se leería
+    como miles y eso lo aleja de forma absurda del otro precio (PP/PD fuera de 0.5 a 20), se toma como decimal."""
+    pd_v, pp_v = parse_dinero(pd_s), parse_dinero(pp_s)
+
+    def alt(s):
+        t = re.sub(r'[^\d.,]', '', str(s or ''))
+        if re.fullmatch(r'\d{1,3}[.,]\d{3}', t):
+            return float(t.replace(',', '.'))
+        return None
+    if pd_v and pp_v:
+        if not 0.5 <= pp_v / pd_v <= 20:
+            a = alt(pp_s)
+            if a and 0.5 <= a / pd_v <= 20:
+                pp_v = a
+            else:
+                a = alt(pd_s)
+                if a and 0.5 <= pp_v / a <= 20:
+                    pd_v = a
+    return pd_v, pp_v
+
+
 def leer_filas(texto):
     filas = []
     for linea in texto.replace('\r\n', '\n').replace('\r', '\n').split('\n'):
@@ -176,7 +198,7 @@ def procesar(texto, excep=None, previo=None):
             total_pd = parse_dinero(f[col['pd']])
             total_pp = parse_dinero(f[col['pp']])
             break
-        pd_v, pp_v = parse_dinero(f[col['pd']]), parse_dinero(f[col['pp']])
+        pd_v, pp_v = parse_par(f[col['pd']], f[col['pp']])
         if pd_v:
             suma_pd += pd_v
         if pp_v:
