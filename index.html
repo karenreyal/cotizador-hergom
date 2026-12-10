@@ -497,6 +497,10 @@
 .item-foto{margin:2px 0 8px; font-size:12px; color:var(--muted);}
 .item-foto:empty{display:none;}
 
+/* iPhone: no inflar el texto (se veía distinto a la vista previa y el PDF salía más alto) */
+html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
+@media print{ .doc-outer{overflow:visible !important;} }
+
   @media print{
     @page{ size: letter portrait; margin: 8mm; }
     *{
@@ -2556,6 +2560,34 @@ window.addEventListener('resize', ajustarVistaPrevia);
 window.addEventListener('load', ajustarVistaPrevia);
 ajustarVistaPrevia();
 
+// ---------- imprimir / PDF desde el teléfono ----------
+// En el teléfono la vista previa se encoge con "zoom"; al imprimir se quita ese zoom (el iPhone calcula las páginas con el diseño de pantalla y recortaba la cotización).
+let zoomQuitado = false;
+function quitarZoomVista(){
+  const doc = document.getElementById('preview');
+  if (doc && doc.style.zoom){ doc.style.zoom = ''; zoomQuitado = true; }
+}
+function restaurarZoomVista(){
+  if (!zoomQuitado) return;
+  zoomQuitado = false;
+  ajustarVistaPrevia();
+}
+window.addEventListener('beforeprint', quitarZoomVista);
+window.addEventListener('afterprint', restaurarZoomVista);
+// Espera (máximo 0.8 s) a que carguen las fuentes y las imágenes de la vista previa, para que el diseño no cambie mientras se paginan.
+function esperarVistaLista(){
+  const espera = [];
+  try{ if (document.fonts && document.fonts.ready) espera.push(document.fonts.ready.catch(()=>{})); }catch(e){}
+  document.querySelectorAll('#preview img').forEach(im => { try{ if (im.decode) espera.push(im.decode().catch(()=>{})); }catch(e){} });
+  return Promise.race([Promise.all(espera), new Promise(r => setTimeout(r, 800))]);
+}
+// En el iPhone puede no avisar cuando se cierra la impresión: el zoom vuelve con el primer toque o tecla después.
+function restaurarZoomAlTocar(){
+  const evs = ['touchstart', 'pointerdown', 'mousedown', 'keydown'];
+  const f = () => { evs.forEach(e => document.removeEventListener(e, f, true)); restaurarZoomVista(); };
+  setTimeout(() => evs.forEach(e => document.addEventListener(e, f, true)), 1500);
+}
+
 // ---------- items ----------
 function addItem(item){
   const id = 'it'+(itemSeq++);
@@ -3252,14 +3284,18 @@ document.getElementById('btnPdf').addEventListener('click', ()=>{
   logQuoteToSheet();
 
   window.scrollTo(0, 0);
-  setTimeout(()=>{
-    try{
-      window.print();
-    }catch(err){
-      alert('No se pudo abrir el diálogo de impresión en este visor. Intenta abrir el archivo en Safari o Chrome.');
-    }
-    setTimeout(()=>{ document.title = originalTitle; }, 1000);
-  }, 50);
+  quitarZoomVista();
+  esperarVistaLista().then(()=>{
+    setTimeout(()=>{
+      try{
+        window.print();
+      }catch(err){
+        alert('No se pudo abrir el diálogo de impresión en este visor. Intenta abrir el archivo en Safari o Chrome.');
+      }
+      restaurarZoomAlTocar();
+      setTimeout(()=>{ document.title = originalTitle; }, 1000);
+    }, 50);
+  });
 });
 
 
