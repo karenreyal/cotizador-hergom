@@ -731,7 +731,7 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
         <textarea id="inNotas">Equipos nuevos
 Garantía de un año contra defectos de fabricación
 Incluye instalación y capacitación</textarea>
-        <div class="hint">Una nota por línea — se imprime igual que en tu plantilla.</div>
+        <div class="hint">Una nota por línea — se imprime igual que en tu plantilla. Cambian solas entre precio público y distribuidor mientras no las edites.</div>
       </div>
 
       <div class="section-title">Observaciones</div>
@@ -3124,6 +3124,18 @@ function render(){
 }
 
 // ---------- events ----------
+// Notas predeterminadas: una para precio público (PP) y otra para distribuidor (PD).
+// Al cambiar el tipo de precio se cambian solas, salvo que ya se hayan editado a mano.
+const NOTAS_PP = ['Equipos nuevos', 'Garantía de un año contra defectos de fabricación', 'Incluye instalación y capacitación'];
+const NOTAS_PD = ['Equipos nuevos', 'Garantía de un año contra defectos de fabricación', 'No incluye instalación', 'No incluye capacitación'];
+const lineasNotas = t => String(t || '').split('\n').map(l => l.trim()).filter(Boolean);
+const sonNotas = (t, arr) => { const l = lineasNotas(t); return l.length === arr.length && l.every((x, i) => x === arr[i]); };
+function cambiarNotasPorTipo(nuevoTipo){
+  const caja = document.getElementById('inNotas');
+  const anterior = nuevoTipo === 'PD' ? NOTAS_PP : NOTAS_PD;
+  if (sonNotas(caja.value, anterior)) caja.value = (nuevoTipo === 'PD' ? NOTAS_PD : NOTAS_PP).join('\n');
+}
+
 ['inFolio','inCliente','inClienteTelefono','inClienteEstado','inFechaProp','inVigenciaDias','inGarantia','inTiempoEntrega','inAsesor','inTelefono',
  'inDescPct','inMesesTarjeta','inComisionPct','inEnganchePct','inNotas','inObservaciones'].forEach(id=>{
   document.getElementById(id).addEventListener('input', render);
@@ -3132,6 +3144,7 @@ function render(){
 
 document.querySelectorAll('input[name="tipoPrecio"]').forEach(r=>{
   r.addEventListener('change', ()=>{
+    cambiarNotasPorTipo(document.getElementById('inTipoPD').checked ? 'PD' : 'PP');
     render();
     renderItemsEditor();
     refrescarPicker();
