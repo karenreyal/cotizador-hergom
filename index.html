@@ -730,7 +730,9 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
       <div class="field-group">
         <textarea id="inNotas">Equipos nuevos
 Garantía de un año contra defectos de fabricación
-Incluye instalación y capacitación</textarea>
+Incluye instalación y capacitación
+Financiamiento sujeto a aprobación de crédito
+Precios sujetos a cambios sin previo aviso</textarea>
         <div class="hint">Una nota por línea — se imprime igual que en tu plantilla. Cambian solas entre precio público y distribuidor mientras no las edites.</div>
       </div>
 
@@ -3126,14 +3128,21 @@ function render(){
 // ---------- events ----------
 // Notas predeterminadas: una para precio público (PP) y otra para distribuidor (PD).
 // Al cambiar el tipo de precio se cambian solas, salvo que ya se hayan editado a mano.
-const NOTAS_PP = ['Equipos nuevos', 'Garantía de un año contra defectos de fabricación', 'Incluye instalación y capacitación'];
-const NOTAS_PD = ['Equipos nuevos', 'Garantía de un año contra defectos de fabricación', 'No incluye instalación', 'No incluye capacitación'];
+const GARANTIA = 'Garantía de un año contra defectos de fabricación';
+const PRECIOS_CAMBIO = 'Precios sujetos a cambios sin previo aviso';
+const NOTAS_PP = ['Equipos nuevos', GARANTIA, 'Incluye instalación y capacitación', 'Financiamiento sujeto a aprobación de crédito', PRECIOS_CAMBIO];
+const NOTAS_PD = ['Equipos nuevos', GARANTIA, 'No incluye instalación', 'No incluye capacitación', PRECIOS_CAMBIO];
+// Versiones anteriores de las notas predeterminadas: también cuentan como "sin editar"
+// (por ejemplo, en una cotización guardada antes de este cambio y retomada hoy).
+const NOTAS_PP_ANT = [['Equipos nuevos', GARANTIA, 'Incluye instalación y capacitación']];
+const NOTAS_PD_ANT = [['Equipos nuevos', GARANTIA, 'No incluye instalación', 'No incluye capacitación']];
 const lineasNotas = t => String(t || '').split('\n').map(l => l.trim()).filter(Boolean);
 const sonNotas = (t, arr) => { const l = lineasNotas(t); return l.length === arr.length && l.every((x, i) => x === arr[i]); };
+const sonNotasPredeterminadas = (t, tipo) => [tipo === 'PD' ? NOTAS_PD : NOTAS_PP].concat(tipo === 'PD' ? NOTAS_PD_ANT : NOTAS_PP_ANT).some(arr => sonNotas(t, arr));
 function cambiarNotasPorTipo(nuevoTipo){
   const caja = document.getElementById('inNotas');
-  const anterior = nuevoTipo === 'PD' ? NOTAS_PP : NOTAS_PD;
-  if (sonNotas(caja.value, anterior)) caja.value = (nuevoTipo === 'PD' ? NOTAS_PD : NOTAS_PP).join('\n');
+  const anterior = nuevoTipo === 'PD' ? 'PP' : 'PD';
+  if (sonNotasPredeterminadas(caja.value, anterior)) caja.value = (nuevoTipo === 'PD' ? NOTAS_PD : NOTAS_PP).join('\n');
 }
 
 ['inFolio','inCliente','inClienteTelefono','inClienteEstado','inFechaProp','inVigenciaDias','inGarantia','inTiempoEntrega','inAsesor','inTelefono',
