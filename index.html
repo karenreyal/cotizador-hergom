@@ -808,7 +808,7 @@ Precios sujetos a cambios sin previo aviso</textarea>
           <table class="doc-table">
             <thead id="pvThead"></thead>
             <tbody id="pvRows">
-              <tr class="empty-row"><td colspan="6">Agrega productos desde el buscador de la izquierda</td></tr>
+              <tr class="empty-row"><td colspan="7">Agrega productos desde el buscador de la izquierda</td></tr>
             </tbody>
           </table>
           <div class="section-block" id="pvTotalsWrap">
@@ -3032,11 +3032,12 @@ function render(){
        </tr>`
     : `<tr>
          <th class="th-img" style="width:8%">IMAGEN</th>
-         <th style="width:12%">MARCA</th>
-         <th style="width:13%">CLAVE</th>
+         <th style="width:11%">MARCA</th>
+         <th style="width:12%">CLAVE</th>
          <th>DESCRIPCIÓN DE PRODUCTO</th>
-         <th class="th-qty" style="width:7%">CANT.</th>
-         <th class="th-price" style="width:15%">PRECIO (IVA Incluido)</th>
+         <th class="th-qty" style="width:6%">CANT.</th>
+         <th class="th-price" style="width:13%">PRECIO UNITARIO<small>(IVA incluido)</small></th>
+         <th class="th-price" style="width:13%">SUBTOTAL<small>(IVA incluido)</small></th>
        </tr>`;
   const rowsHtml = [];
   state.items.forEach(it=>{
@@ -3050,14 +3051,14 @@ function render(){
         <td class="c-clave">${esc(it.clave)}</td>
         <td>${esc(it.desc)}</td>
         <td class="c-qty">${qty}</td>
-        ${PD ? `<td class="c-precio">${money(unit)}</td>` : ''}
+        <td class="c-precio">${money(unit)}</td>
         <td class="c-precio">${money(lineTotal)}</td>
       </tr>
     `);
   });
   document.getElementById('pvRows').innerHTML = rowsHtml.length
     ? rowsHtml.join('')
-    : `<tr class="empty-row"><td colspan="${PD ? 7 : 6}">Agrega productos desde el buscador de la izquierda</td></tr>`;
+    : `<tr class="empty-row"><td colspan="7">Agrega productos desde el buscador de la izquierda</td></tr>`;
 
   const total = computeTotal();
   const subtotal = redondear2(computeSubtotal());
